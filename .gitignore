@@ -1,2 +1,6 @@
 .venv/
 __pycache__/
+pi/lcd/lcd_test
+pi/cluster/lvgl/
+pi/cluster/build/
+pi/cluster/cluster

@@ -1,0 +1,14 @@
+[Unit]
+Description=VCluster BLE bridge
+After=bluetooth.service cluster.service
+Wants=bluetooth.service
+
+[Service]
+User=subho-2026
+WorkingDirectory=/home/subho-2026/pi-nav-cluster
+ExecStart=/home/subho-2026/pi-nav-cluster/.venv/bin/python -u pi/bridge/bridge.py
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

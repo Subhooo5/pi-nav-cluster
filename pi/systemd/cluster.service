@@ -1,0 +1,10 @@
+[Unit]
+Description=VCluster display
+
+[Service]
+ExecStart=/home/subho-2026/pi-nav-cluster/pi/cluster/cluster
+Restart=always
+RestartSec=1
+
+[Install]
+WantedBy=multi-user.target

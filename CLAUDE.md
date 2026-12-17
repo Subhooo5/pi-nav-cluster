@@ -1,8 +1,12 @@
 # vcluster
 
 ## Layout
-- `pi/` — Raspberry Pi side (`pi/bridge/`: BLE GATT peripheral, Python 3 + bluezero)
-- `arduino/` — Arduino firmware
+- `pi/` — Raspberry Pi side
+  - `pi/bridge/`: BLE GATT peripheral (Python 3 + bluezero), reads Arduino serial, feeds `/tmp/cluster.sock`
+  - `pi/lcd/`: C driver for 8-bit parallel ILI9488/9486 via `/dev/gpiomem`
+  - `pi/cluster/`: LVGL 9.2 display app (C), listens on `/tmp/cluster.sock`
+  - `pi/systemd/`: service units
+- `arduino/vcluster_sensors/` — UNO sketch, prints `batt=..;fuel=..` at 5 Hz
 - `app/` — Expo (TypeScript) iOS app; all BLE code lives in `app/src/ble/`, no UI logic there
 - `docs/` — specs (`docs/contract.md` is the source of truth for BLE)
 - `.github/workflows/` — CI (`ios.yml` builds an unsigned .ipa)

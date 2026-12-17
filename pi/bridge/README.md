@@ -2,6 +2,9 @@
 
 BLE GATT peripheral implementing [docs/contract.md](../../docs/contract.md).
 
+- Reads `batt=..;fuel=..` lines from the Arduino (`/dev/ttyACM*`, 115200), updates VEHICLE and notifies. Reopens the port if unplugged.
+- Forwards NAV/POS/STATE writes and VEHICLE values to the cluster socket `/tmp/cluster.sock`, plus `ble=1`/`ble=0` on connect/disconnect.
+
 ## Setup (Raspberry Pi OS)
 
 ```sh
@@ -13,7 +16,9 @@ python3 -m venv --system-site-packages .venv
 ## Run
 
 ```sh
-.venv/bin/python pi/bridge/bridge.py --fake
+.venv/bin/python pi/bridge/bridge.py              # Arduino on /dev/ttyACM*
+.venv/bin/python pi/bridge/bridge.py --fake       # random VEHICLE values every 1 s, no Arduino
+.venv/bin/python pi/bridge/bridge.py -v           # debug: dropped serial lines, cluster send errors
 ```
 
-`--fake` notifies VEHICLE with random `fuel`/`batt` values every 1 s. Every write is logged.
+`--serial GLOB` overrides the Arduino port. Every BLE write is logged.
