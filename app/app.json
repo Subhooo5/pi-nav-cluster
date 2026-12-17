@@ -4,7 +4,7 @@
     "slug": "vcluster",
     "version": "1.0.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
     "ios": {
       "bundleIdentifier": "com.subhooo5.vcluster"
     },
@@ -14,7 +14,14 @@
         {
           "bluetoothAlwaysPermission": "Allow $(PRODUCT_NAME) to connect to the VCluster display"
         }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow $(PRODUCT_NAME) to show your position and guide you to your destination."
+        }
       ]
-    ]
+    ],
+    "backgroundColor": "#0B0D10"
   }
 }

@@ -5,6 +5,7 @@ import { CHAR, CharUuid, MAX_PAYLOAD, SERVICE_UUID } from './contract';
 export type ConnectionState = 'disconnected' | 'connecting' | 'connected';
 
 const RECONNECT_DELAY_MS = 2000;
+const CONNECT_TIMEOUT_MS = 10000;
 
 export class BleClient {
   private manager = new BleManager();
@@ -35,7 +36,7 @@ export class BleClient {
     this.onStateChange('connecting');
     let device: Device;
     try {
-      device = await this.manager.connectToDevice(deviceId);
+      device = await this.manager.connectToDevice(deviceId, { timeout: CONNECT_TIMEOUT_MS });
       await device.discoverAllServicesAndCharacteristics();
     } catch (error) {
       this.onStateChange('disconnected');
@@ -45,6 +46,13 @@ export class BleClient {
     this.disconnectSub = device.onDisconnected(() => this.handleDisconnect());
     this.listeners.forEach((listener, uuid) => this.monitor(uuid, listener));
     this.onStateChange('connected');
+  }
+
+  // Remembered device: retry every RECONNECT_DELAY_MS until it is in range
+  autoConnect(deviceId: string): void {
+    this.deviceId = deviceId;
+    this.onStateChange('connecting');
+    this.reconnect(deviceId, 0);
   }
 
   async disconnect(): Promise<void> {
@@ -97,13 +105,17 @@ export class BleClient {
     if (this.deviceId) this.reconnect(this.deviceId);
   }
 
-  private reconnect(deviceId: string): void {
+  private reconnect(deviceId: string, delay = RECONNECT_DELAY_MS): void {
+    if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
     this.reconnectTimer = setTimeout(() => {
       this.connect(deviceId).catch((error) => {
         console.warn('[ble] reconnect', error.message);
-        if (this.deviceId === deviceId) this.reconnect(deviceId);
+        if (this.deviceId === deviceId) {
+          this.onStateChange('connecting');
+          this.reconnect(deviceId);
+        }
       });
-    }, RECONNECT_DELAY_MS);
+    }, delay);
   }
 
   private cleanup(): void {

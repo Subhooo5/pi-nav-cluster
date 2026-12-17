@@ -1,0 +1,26 @@
+@import "tailwindcss";
+@import 'uniwind';
+
+/* gluestack color names mapped onto src/theme/tokens.ts (dark only). Checked by src/theme/tokens.test.ts. */
+@theme {
+  --color-primary: #2F80FF;            /* accent */
+  --color-primary-pressed: #2468D6;    /* accentPressed */
+  --color-primary-foreground: #FFFFFF; /* onAccent */
+  --color-background: #0B0D10;         /* bg */
+  --color-foreground: #E8EAED;         /* textPrimary */
+  --color-card: #14171C;               /* surface */
+  --color-popover: #14171C;            /* surface */
+  --color-popover-foreground: #E8EAED; /* textPrimary */
+  --color-secondary: #1B1F26;          /* surfaceRaised */
+  --color-secondary-pressed: #242932;  /* surfacePressed */
+  --color-secondary-foreground: #E8EAED; /* textPrimary */
+  --color-muted: #1B1F26;              /* surfaceRaised */
+  --color-muted-foreground: #8A919C;   /* textSecondary */
+  --color-placeholder: #5C636E;        /* textTertiary */
+  --color-accent: #242932;             /* surfacePressed: gluestack "accent" is a hover/pressed fill */
+  --color-accent-foreground: #E8EAED;  /* textPrimary */
+  --color-destructive: #FF4D4F;        /* danger */
+  --color-border: #262B33;             /* hairline */
+  --color-input: #1B1F26;              /* surfaceRaised */
+  --color-ring: #2F80FF;               /* accent */
+}

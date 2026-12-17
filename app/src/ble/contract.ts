@@ -10,4 +10,13 @@ export const CHAR = {
   STATE: '7a6f0005-5c3b-4b7e-9e2a-1c0ffee00000',
 } as const;
 
-export type CharUuid = (typeof CHAR)[keyof typeof CHAR];
+export type CharName = keyof typeof CHAR;
+export type CharUuid = (typeof CHAR)[CharName];
+
+export const TURNS = [
+  'none', 'straight', 'left', 'right', 'slight_left', 'slight_right',
+  'sharp_left', 'sharp_right', 'uturn', 'roundabout', 'arrive',
+] as const;
+export type Turn = (typeof TURNS)[number];
+
+export type Mode = 'idle' | 'preview' | 'nav' | 'arrived';
