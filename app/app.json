@@ -1,0 +1,20 @@
+{
+  "expo": {
+    "name": "vcluster",
+    "slug": "vcluster",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "com.subhooo5.vcluster"
+    },
+    "plugins": [
+      [
+        "react-native-ble-plx",
+        {
+          "bluetoothAlwaysPermission": "Allow $(PRODUCT_NAME) to connect to the VCluster display"
+        }
+      ]
+    ]
+  }
+}

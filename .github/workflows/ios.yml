@@ -1,0 +1,60 @@
+name: ios
+
+on:
+  workflow_dispatch:
+    inputs:
+      configuration:
+        description: Build configuration
+        type: choice
+        options: [Debug, Release]
+        default: Debug
+
+jobs:
+  build:
+    runs-on: macos-26
+    env:
+      CONFIG: ${{ inputs.configuration }}
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/Library/Caches/CocoaPods
+            ~/.cocoapods
+          key: pods-${{ runner.os }}-${{ hashFiles('app/package-lock.json') }}
+          restore-keys: pods-${{ runner.os }}-
+
+      - run: npm ci
+
+      - run: npx expo prebuild -p ios --clean
+
+      # Unsigned archive
+      - run: >
+          xcodebuild archive
+          -workspace ios/vcluster.xcworkspace
+          -scheme vcluster
+          -configuration "$CONFIG"
+          -sdk iphoneos
+          -destination generic/platform=iOS
+          -archivePath build/vcluster.xcarchive
+          CODE_SIGNING_ALLOWED=NO
+
+      - run: |
+          mkdir Payload
+          cp -R build/vcluster.xcarchive/Products/Applications/*.app Payload/
+          zip -qry "vcluster-$CONFIG.ipa" Payload
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: vcluster-${{ inputs.configuration }}
+          path: app/vcluster-${{ inputs.configuration }}.ipa
