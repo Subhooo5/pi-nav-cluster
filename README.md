@@ -4,6 +4,20 @@
   <em>An iPhone navigation app driving a Raspberry Pi instrument cluster over Bluetooth LE</em>
 </p>
 
+<p align="center">
+  <img src="https://img.shields.io/badge/iOS-app-000000?logo=apple&logoColor=white" alt="iOS">
+  <img src="https://img.shields.io/badge/Expo-SDK%2058-000020?logo=expo&logoColor=white" alt="Expo SDK 58">
+  <img src="https://img.shields.io/badge/React%20Native-0.88-61DAFB?logo=react&logoColor=black" alt="React Native 0.88">
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white" alt="TypeScript">
+  <img src="https://img.shields.io/badge/Raspberry%20Pi-4-A22846?logo=raspberrypi&logoColor=white" alt="Raspberry Pi 4">
+  <img src="https://img.shields.io/badge/Python-bluezero-3776AB?logo=python&logoColor=white" alt="Python bluezero">
+  <img src="https://img.shields.io/badge/C-LVGL%209.2-A8B9CC?logo=c&logoColor=black" alt="C LVGL 9.2">
+  <img src="https://img.shields.io/badge/Arduino-UNO-00878F?logo=arduino&logoColor=white" alt="Arduino UNO">
+  <img src="https://img.shields.io/badge/Bluetooth-LE-0082FC?logo=bluetooth&logoColor=white" alt="Bluetooth LE">
+  <img src="https://img.shields.io/badge/OpenStreetMap-OSRM-7EBC6F?logo=openstreetmap&logoColor=white" alt="OpenStreetMap OSRM">
+  <a href="LICENSE.md"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license"></a>
+</p>
+
 ---
 
 The phone searches, routes and guides; the Pi is a glanceable 3.5" cluster showing the next turn, distance,
