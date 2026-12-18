@@ -53,7 +53,7 @@ export class PlaceSearch {
   constructor(
     onResult: (r: SearchResult) => void,
     run: (q: string, signal: AbortSignal) => Promise<Place[]>,
-    delayMs = 350,
+    delayMs = 300,
     minIntervalMs = 1000,
   ) {
     this.onResult = onResult;

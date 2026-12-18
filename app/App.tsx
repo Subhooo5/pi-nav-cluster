@@ -147,6 +147,7 @@ function Main() {
         <NavOverlay
           nav={trip.nav}
           displayLost={display.status === 'reconnecting'}
+          rerouteError={trip.rerouteError}
           fuelAlert={fuel !== undefined ? { level: fuelAlert.shown, fuel, dismiss: () => setFuelAlert(dismissFuelAlert) } : null}
           simKmh={trip.simKmh}
           onSimSpeed={trip.setSimSpeed}

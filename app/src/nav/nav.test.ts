@@ -4,6 +4,7 @@ import { decode } from '../ble/payload.ts';
 import { clock, duration, roundDistance } from './format.ts';
 import { bearing, cumulative, distance, pointAt, project, splitAt } from './geo.ts';
 import { toTurn } from './maneuver.ts';
+import { isOffline } from './net.ts';
 import { Navigator, OffRouteDetector, progressOf, type Fix, type NavState } from './navigator.ts';
 import { fetchRoutes, parseRoute } from './route.ts';
 import { ClusterSender, navFields } from './sender.ts';
@@ -106,6 +107,13 @@ describe('route', () => {
   test('throws the last error when every server fails', async () => {
     const get = (async () => jsonResponse({}, 503)) as typeof fetch;
     await assert.rejects(fetchRoutes(START, END, { servers: ['https://a', 'https://b'], fetch: get }), /https:\/\/b HTTP 503/);
+  });
+
+  test('no network is told apart from server errors', async () => {
+    const offline = (async () => { throw new TypeError('Network request failed'); }) as typeof fetch;
+    const error = await fetchRoutes(START, END, { servers: ['https://a', 'https://b'], fetch: offline }).catch((e) => e);
+    assert.ok(isOffline(error));
+    assert.ok(!isOffline(new Error('https://b HTTP 503')));
   });
 });
 

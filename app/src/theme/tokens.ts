@@ -40,7 +40,7 @@ export const radius = { sm: 8, md: 12, lg: 20, full: 999 } as const;
 export const size = {
   target: 48, // minimum touch target
   button: 56,
-  row: 64,
+  row: 56,
   screenMargin: 16,
 } as const;
 

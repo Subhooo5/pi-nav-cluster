@@ -16,7 +16,7 @@ type Props = {
   divider?: boolean;
 };
 
-/** 64pt list row with hairline divider. */
+/** 56pt list row with hairline divider. */
 export function Row({ icon, title, subtitle, trailing, tone = 'textPrimary', onPress, accessibilityLabel, divider = true }: Props) {
   return (
     <Pressable

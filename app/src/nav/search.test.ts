@@ -32,7 +32,7 @@ test('debounced: only the last query runs; requests ≥ 1 s apart', async () => 
     s.set('centr');
     mock.timers.tick(100);
     s.set('central');
-    mock.timers.tick(349);
+    mock.timers.tick(299);
     assert.equal(run.mock.callCount(), 0);
     mock.timers.tick(1);
     assert.deepEqual(run.mock.calls.map((c) => c.arguments[0]), ['central']);

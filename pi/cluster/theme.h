@@ -1,4 +1,4 @@
-/* Design tokens. Placeholder until docs/design/ exists: replace values from there. */
+/* Design tokens: mirrors docs/design/system.md. */
 #ifndef THEME_H
 #define THEME_H
 

@@ -3,6 +3,13 @@ import { BleManager, Device, State, Subscription } from 'react-native-ble-plx';
 import { CHAR, CharUuid, MAX_PAYLOAD, SERVICE_UUID } from './contract';
 
 export type ConnectionState = 'disconnected' | 'connecting' | 'connected';
+export type RadioState = 'unknown' | 'on' | 'off' | 'unauthorized';
+
+const RADIO: Partial<Record<State, RadioState>> = {
+  [State.PoweredOn]: 'on',
+  [State.PoweredOff]: 'off',
+  [State.Unauthorized]: 'unauthorized',
+};
 
 const RECONNECT_DELAY_MS = 2000;
 const CONNECT_TIMEOUT_MS = 10000;
@@ -24,6 +31,12 @@ export class BleClient {
       if (error) console.warn('[ble] scan', error.message);
       if (device) onFound(device);
     });
+  }
+
+  /** Bluetooth radio and permission state, current value first. */
+  watchRadio(listener: (state: RadioState) => void): () => void {
+    const sub = this.manager.onStateChange((state) => listener(RADIO[state] ?? 'unknown'), true);
+    return () => sub.remove();
   }
 
   stopScan(): Promise<void> {

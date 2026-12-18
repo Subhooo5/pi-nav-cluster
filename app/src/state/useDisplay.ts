@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Device } from 'react-native-ble-plx';
-import { BleClient, type ConnectionState } from '../ble/BleClient';
+import { BleClient, type ConnectionState, type RadioState } from '../ble/BleClient';
 import { CHAR } from '../ble/contract';
 import { decode } from '../ble/payload';
 import { ClusterSender } from '../nav/sender';
@@ -58,10 +58,11 @@ export function useDisplay() {
 
   const scan = useCallback((onFound: (d: Device) => void) => client.scan(onFound), [client]);
   const stopScan = useCallback(() => client.stopScan(), [client]);
+  const watchRadio = useCallback((listener: (state: RadioState) => void) => client.watchRadio(listener), [client]);
   const reconnect = useCallback(() => deviceId && client.autoConnect(deviceId), [client, deviceId]);
 
   const status: DisplayStatus = link === 'connected' ? 'connected' : deviceId ? 'reconnecting' : 'none';
-  return { status, deviceId, vehicle, sender, pair, forget, scan, stopScan, reconnect };
+  return { status, deviceId, vehicle, sender, pair, forget, scan, stopScan, watchRadio, reconnect };
 }
 
 export type Display = ReturnType<typeof useDisplay>;

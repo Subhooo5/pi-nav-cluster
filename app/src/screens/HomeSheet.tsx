@@ -10,6 +10,7 @@ import { T } from '../components/T';
 import { VehicleStrip } from '../components/VehicleStrip';
 import { roundDistance } from '../nav/format';
 import { distance, type LatLng } from '../nav/geo';
+import { isOffline, OFFLINE_TEXT } from '../nav/net';
 import { PlaceSearch, searchPlaces, type Place, type SearchResult } from '../nav/search';
 import type { Vehicle } from '../state/useDisplay';
 import { color, space } from '../theme/tokens';
@@ -79,7 +80,7 @@ export function HomeSheet({ vehicle, recents, here, onPick, onVehicle, onLayout 
           ) : null}
         </View>
         <T variant="label" tone="textSecondary" style={styles.section}>{focused && query ? 'Results' : 'Recent'}</T>
-        {result?.error && focused && query ? <T variant="callout" tone="danger">Search failed. Check your connection.</T> : null}
+        {result?.error && focused && query ? <T variant="callout" tone="danger">{isOffline(result.error) ? `${OFFLINE_TEXT}. Search needs the internet.` : 'Search failed. Try again.'}</T> : null}
         <ScrollView keyboardShouldPersistTaps="handled" style={focused ? styles.grow : undefined}>
           {places.map((p) => (
             <Row key={p.id} icon={focused && query ? 'mappin' : 'clock'} title={p.name} subtitle={p.address} trailing={away(p)} onPress={() => pick(p)} />

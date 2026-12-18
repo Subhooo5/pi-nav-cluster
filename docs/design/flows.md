@@ -13,12 +13,14 @@ BLE messages per step follow [docs/contract.md](../contract.md). Screens are nam
 ## Search → preview → navigate → arrive
 
 1. Map home: tap the search field → sheet expands, keyboard opens. Results are debounced by 300 ms; a spinner shows in the field.
+   Offline: "No internet connection. Search needs the internet."
 2. Tap a result → Route preview. Route loading: sheet shows the place, and the Start button is in the loading state.
-   On error: "Couldn't get a route · Retry" in place of the summary.
+   On error: "Couldn't get a route · Retry" (offline: "No internet connection · Retry") in place of the summary.
 3. Preview sends `STATE mode=preview` + NAV for the first maneuver.
 4. Start → light haptic → Active navigation. Send `STATE mode=nav`, then NAV whenever `turn`, `street`, rounded `dist`,
    `eta` or `rem` change, and POS at 1 Hz.
 5. Off route (> 60 m from the route for 3 fixes) → "Rerouting…" alert (warning), new route, alert clears.
+   Reroute fails → "Can't reroute · no internet connection" (or "Couldn't reroute") until back within 60 m of a route.
 6. Within 30 m of the destination → arrive: success haptic, banner "Arrived", send `turn=arrive` and `STATE mode=arrived`.
 7. Done (or End → confirm) → Map home, send `STATE mode=idle`.
 

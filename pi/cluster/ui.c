@@ -15,10 +15,12 @@
 #define BODY_H (H - TOP_H - 1)
 
 static struct {
-    lv_obj_t *ble_dot, *clock, *eta;
+    lv_obj_t *ble_icon, *ble_dot, *clock, *eta;
     lv_obj_t *nav, *arrow, *dist, *dist_unit, *street, *speed, *fuel_pct, *fuel_bar, *batt;
     lv_obj_t *idle, *fuel_arc, *fuel_val, *batt_arc, *batt_val;
 } ui;
+
+static int navigating, has_eta;
 
 static lv_obj_t *box(lv_obj_t *parent, int32_t x, int32_t y, int32_t w, int32_t h)
 {
@@ -48,7 +50,12 @@ static lv_obj_t *label(lv_obj_t *parent, const lv_font_t *font, uint32_t color, 
 
 static void top_strip(lv_obj_t *scr)
 {
-    ui.ble_dot = fill(scr, 16, (TOP_H - 12) / 2, 12, 12, COLOR_SURFACE);
+    ui.ble_icon = label(scr, FONT_M, COLOR_TEXT_DIM, LV_SYMBOL_BLUETOOTH);
+    lv_obj_set_size(ui.ble_icon, 22, 22);
+    lv_obj_set_style_text_align(ui.ble_icon, LV_TEXT_ALIGN_CENTER, 0);
+    lv_obj_set_style_radius(ui.ble_icon, LV_RADIUS_CIRCLE, 0);
+    lv_obj_set_pos(ui.ble_icon, 12, (TOP_H - 22) / 2);
+    ui.ble_dot = fill(scr, 40, (TOP_H - 12) / 2, 12, 12, COLOR_TEXT_DIM);
     lv_obj_set_style_radius(ui.ble_dot, LV_RADIUS_CIRCLE, 0);
     ui.clock = label(scr, FONT_M, COLOR_TEXT, "--:--");
     lv_obj_align(ui.clock, LV_ALIGN_TOP_MID, 0, 7);
@@ -156,6 +163,7 @@ void ui_create(void)
     nav_view(scr);
     idle_view(scr);
     ui_set("mode", "idle");
+    ui_set("ble", "0");
 
     clock_tick(lv_timer_create(clock_tick, 1000, NULL));
 }
@@ -195,16 +203,43 @@ static void set_batt(float v)
     lv_label_set_text_fmt(ui.batt_val, "%.1f", v);
 }
 
+/* ETA only while mode=nav with a non-empty eta */
+static void update_eta(void)
+{
+    lv_obj_update_flag(ui.eta, LV_OBJ_FLAG_HIDDEN, !(navigating && has_eta));
+}
+
+static void set_eta(const char *eta)
+{
+    has_eta = *eta != '\0';
+    lv_label_set_text_fmt(ui.eta, "ETA %s", eta);
+    update_eta();
+}
+
 static void set_mode(const char *mode)
 {
     int idle = !strcmp(mode, "idle");
     lv_obj_update_flag(ui.idle, LV_OBJ_FLAG_HIDDEN, !idle);
     lv_obj_update_flag(ui.nav, LV_OBJ_FLAG_HIDDEN, idle);
+    navigating = !strcmp(mode, "nav");
+    update_eta();
+}
+
+static void set_glow(lv_obj_t *obj, int on)
+{
+    lv_obj_set_style_shadow_color(obj, lv_color_hex(COLOR_ACCENT), 0);
+    lv_obj_set_style_shadow_width(obj, on ? 14 : 0, 0);
+    lv_obj_set_style_shadow_spread(obj, on ? 1 : 0, 0);
+    lv_obj_set_style_shadow_opa(obj, on ? LV_OPA_60 : LV_OPA_TRANSP, 0);
 }
 
 static void set_ble(int connected)
 {
-    lv_obj_set_style_bg_color(ui.ble_dot, lv_color_hex(connected ? COLOR_ACCENT : COLOR_SURFACE), 0);
+    lv_color_t color = lv_color_hex(connected ? COLOR_ACCENT : COLOR_TEXT_DIM);
+    lv_obj_set_style_text_color(ui.ble_icon, color, 0);
+    lv_obj_set_style_bg_color(ui.ble_dot, color, 0);
+    set_glow(ui.ble_icon, connected);
+    set_glow(ui.ble_dot, connected);
     if (!connected)
         set_mode("idle");
 }
@@ -218,7 +253,7 @@ void ui_set(const char *key, const char *value)
     else if (!strcmp(key, "street"))
         lv_label_set_text(ui.street, value);
     else if (!strcmp(key, "eta"))
-        lv_label_set_text_fmt(ui.eta, "ETA %s", *value ? value : "--:--");
+        set_eta(value);
     else if (!strcmp(key, "spd")) {
         float mps = strtof(value, NULL); /* m/s, negative = invalid */
         if (mps < 0)

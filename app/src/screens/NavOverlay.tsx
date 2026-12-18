@@ -15,6 +15,7 @@ const THEN_WITHIN_M = 200;
 type Props = {
   nav: NavState;
   displayLost: boolean;
+  rerouteError: string | null;
   fuelAlert: { level: FuelLevel; fuel: number; dismiss: () => void } | null;
   simKmh: number | null;
   onSimSpeed: (kmh: number) => void;
@@ -23,7 +24,7 @@ type Props = {
 };
 
 /** Active navigation: maneuver banner, one alert, trip bar. */
-export function NavOverlay({ nav, displayLost, fuelAlert, simKmh, onSimSpeed, onEnd, onLayout }: Props) {
+export function NavOverlay({ nav, displayLost, rerouteError, fuelAlert, simKmh, onSimSpeed, onEnd, onLayout }: Props) {
   const insets = useSafeAreaInsets();
   const { progress, route, phase } = nav;
   const arrived = phase === 'arrived';
@@ -42,9 +43,11 @@ export function NavOverlay({ nav, displayLost, fuelAlert, simKmh, onSimSpeed, on
     ? <AlertBanner tone="danger" text="Display disconnected" />
     : fuelAlert && fuelAlert.level !== 'ok'
       ? <AlertBanner tone={fuelAlert.level} text={`Fuel low · ${Math.round(fuelAlert.fuel)} %`} onDismiss={fuelAlert.dismiss} />
-      : phase === 'rerouting'
-        ? <AlertBanner tone="warning" text="Rerouting…" />
-        : null;
+      : rerouteError
+        ? <AlertBanner tone="warning" text={rerouteError} />
+        : phase === 'rerouting'
+          ? <AlertBanner tone="warning" text="Rerouting…" />
+          : null;
 
   return (
     <>
@@ -57,7 +60,7 @@ export function NavOverlay({ nav, displayLost, fuelAlert, simKmh, onSimSpeed, on
           accessibilityLabel={arrived ? `Arrived at ${progress.next.street}` : `In ${d.text} ${d.unit === 'm' ? 'meters' : 'kilometers'}, ${turnLabel(progress.next.turn)}${progress.next.street ? ` onto ${progress.next.street}` : ''}`}
         >
           <View style={styles.main}>
-            <ManeuverArrow turn={arrived ? 'arrive' : progress.next.turn} size={72} tone={arrived ? 'success' : 'textPrimary'} />
+            <ManeuverArrow turn={arrived ? 'arrive' : progress.next.turn} size={64} tone={arrived ? 'success' : 'textPrimary'} />
             <View style={styles.grow}>
               {arrived ? (
                 <T variant="title1" maxFontSizeMultiplier={1}>Arrived</T>
@@ -108,12 +111,12 @@ export function NavOverlay({ nav, displayLost, fuelAlert, simKmh, onSimSpeed, on
 }
 
 const styles = StyleSheet.create({
-  top: { position: 'absolute', left: space[2], right: space[2], gap: space[2] },
+  top: { position: 'absolute', left: space[4], right: space[4], gap: space[2] },
   banner: { backgroundColor: color.surface, borderRadius: radius.lg, overflow: 'hidden' },
   main: { flexDirection: 'row', alignItems: 'center', gap: space[4], paddingHorizontal: space[4], paddingTop: space[4], paddingBottom: space[3] },
-  distance: { flexDirection: 'row', alignItems: 'baseline', gap: 6 },
+  distance: { flexDirection: 'row', alignItems: 'baseline', gap: space[2] },
   then: {
-    flexDirection: 'row', alignItems: 'center', gap: space[2], paddingHorizontal: space[4], paddingVertical: 10,
+    flexDirection: 'row', alignItems: 'center', gap: space[2], paddingHorizontal: space[4], paddingVertical: space[2],
     borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.hairline,
   },
   grow: { flex: 1 },

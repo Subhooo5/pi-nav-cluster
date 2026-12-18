@@ -60,4 +60,4 @@ Shown on first run and from the Vehicle sheet ("Pair another display").
 Opened from the status pill or the vehicle strip; a medium-height sheet over any screen.
 - Device: name, status (dot + text), last seen; actions "Reconnect" (when disconnected), "Forget display" (danger).
 - Vehicle: FUEL gauge bar with %, BATTERY value in V, "Updated 2 s ago".
-- Developer: "Simulate drive" toggle and speed (shown only in dev builds).
+- Developer: "Simulate drive" toggle (on by default in dev builds, off in release); speed is picked in Route preview.

@@ -1,5 +1,6 @@
 [Unit]
 Description=VCluster display
+StartLimitIntervalSec=0
 
 [Service]
 ExecStart=/home/subho-2026/pi-nav-cluster/pi/cluster/cluster

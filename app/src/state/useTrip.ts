@@ -1,7 +1,8 @@
 import * as Haptics from 'expo-haptics';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { LatLng } from '../nav/geo';
-import { Navigator, progressOf, type Fix, type NavState } from '../nav/navigator';
+import { isOffline, OFFLINE_TEXT } from '../nav/net';
+import { Navigator, OFF_ROUTE_M, progressOf, type Fix, type NavState } from '../nav/navigator';
 import { fetchRoutes, type Route } from '../nav/route';
 import type { Place } from '../nav/search';
 import { navFields, type ClusterSender } from '../nav/sender';
@@ -19,6 +20,7 @@ export function useTrip(sender: ClusterSender, gpsFix: Fix | null) {
   const [preview, setPreview] = useState<Preview | null>(null);
   const [nav, setNav] = useState<NavState | null>(null);
   const [simKmh, setSimKmh] = useState<number | null>(null);
+  const [rerouteError, setRerouteError] = useState<string | null>(null);
   const navigator = useRef<Navigator | null>(null);
   const simulator = useRef<DriveSimulator | null>(null);
   const lastPhase = useRef<NavState['phase'] | null>(null);
@@ -39,8 +41,9 @@ export function useTrip(sender: ClusterSender, gpsFix: Fix | null) {
         const routes = await fetchRoutes(from.location, place.location);
         setPreview((p) => (p?.place.id === place.id ? { place, routes, error: null } : p));
         sender.nav(navFields(progressOf(routes[0], from))); // cluster shows the first maneuver
-      } catch {
-        setPreview((p) => (p?.place.id === place.id ? { place, routes: null, error: "Couldn't get a route" } : p));
+      } catch (e) {
+        const error = isOffline(e) ? OFFLINE_TEXT : "Couldn't get a route";
+        setPreview((p) => (p?.place.id === place.id ? { place, routes: null, error } : p));
       }
     },
     [sender],
@@ -60,12 +63,20 @@ export function useTrip(sender: ClusterSender, gpsFix: Fix | null) {
       if (!preview || !route) return;
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       lastPhase.current = null;
-      navigator.current = new Navigator(route, preview.place.location, bestRoute, (s) => {
-        if (s.phase === 'arrived' && lastPhase.current !== 'arrived') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        lastPhase.current = s.phase;
-        setNav(s);
-        sender.nav(navFields(s.progress, s.phase === 'arrived'));
-      });
+      setRerouteError(null);
+      navigator.current = new Navigator(
+        route,
+        preview.place.location,
+        bestRoute,
+        (s) => {
+          if (s.phase === 'arrived' && lastPhase.current !== 'arrived') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+          lastPhase.current = s.phase;
+          if (s.progress.offset < OFF_ROUTE_M) setRerouteError(null); // back on a route
+          setNav(s);
+          sender.nav(navFields(s.progress, s.phase === 'arrived'));
+        },
+        (e) => setRerouteError(isOffline(e) ? `Can't reroute · ${OFFLINE_TEXT.toLowerCase()}` : "Couldn't reroute"),
+      );
       simulator.current = simulateKmh ? new DriveSimulator(route.geometry, route.cum, simulateKmh) : null;
       setSimKmh(simulateKmh);
       setPhase('nav');
@@ -79,6 +90,7 @@ export function useTrip(sender: ClusterSender, gpsFix: Fix | null) {
     navigator.current = null;
     simulator.current = null;
     setSimKmh(null);
+    setRerouteError(null);
     setNav(null);
     setPreview(null);
     setPhase('home');
@@ -103,7 +115,7 @@ export function useTrip(sender: ClusterSender, gpsFix: Fix | null) {
     return () => clearInterval(id);
   }, [phase, simKmh, onFix]);
 
-  return { phase, preview, nav, simKmh, showPreview, cancelPreview: end, start, end, setSimSpeed };
+  return { phase, preview, nav, simKmh, rerouteError, showPreview, cancelPreview: end, start, end, setSimSpeed };
 }
 
 export type Trip = ReturnType<typeof useTrip>;

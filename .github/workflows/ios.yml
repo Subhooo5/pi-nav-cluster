@@ -7,7 +7,7 @@ on:
         description: Build configuration
         type: choice
         options: [Debug, Release]
-        default: Debug
+        default: Release
 
 jobs:
   build:
@@ -40,11 +40,11 @@ jobs:
 
       - run: npx expo prebuild -p ios --clean
 
-      # Unsigned archive
+      # Unsigned archive; Release embeds the JS bundle (no Metro needed)
       - run: >
           xcodebuild archive
-          -workspace ios/vcluster.xcworkspace
-          -scheme vcluster
+          -workspace ios/VCluster.xcworkspace
+          -scheme VCluster
           -configuration "$CONFIG"
           -sdk iphoneos
           -destination generic/platform=iOS

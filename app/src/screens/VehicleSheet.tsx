@@ -77,15 +77,11 @@ export function VehicleSheet({ visible, display, devTools, onDevTools, onPair, o
         <Row icon="display" title="Pair another display" subtitle="Scan for nearby VCluster displays" onPress={onPair} />
         {deviceId ? <Row icon="xmark" title="Forget display" subtitle="Stops automatic reconnect" tone="danger" onPress={forget} divider={false} /> : null}
 
-        {__DEV__ ? (
-          <>
-            <T variant="label" tone="textSecondary" style={styles.section}>Developer</T>
-            <View style={styles.line}>
-              <T style={styles.grow}>Simulate drive</T>
-              <Switch value={devTools} onValueChange={onDevTools} accessibilityLabel="Show simulate drive" trackColor={{ true: color.accent, false: color.surfaceRaised }} />
-            </View>
-          </>
-        ) : null}
+        <T variant="label" tone="textSecondary" style={styles.section}>Developer</T>
+        <View style={styles.line}>
+          <T style={styles.grow}>Simulate drive</T>
+          <Switch value={devTools} onValueChange={onDevTools} accessibilityLabel="Show simulate drive" trackColor={{ true: color.accent, false: color.surfaceRaised }} />
+        </View>
       </Sheet>
     </Modal>
   );

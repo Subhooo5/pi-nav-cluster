@@ -2,6 +2,8 @@
 Description=VCluster BLE bridge
 After=bluetooth.service cluster.service
 Wants=bluetooth.service
+# Keep retrying at boot until the adapter is up (default limit gives up after 5 tries)
+StartLimitIntervalSec=0
 
 [Service]
 User=subho-2026

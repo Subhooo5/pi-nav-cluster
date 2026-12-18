@@ -21,6 +21,7 @@ export type Progress = {
 };
 
 export const ARRIVE_M = 30;
+export const OFF_ROUTE_M = 60;
 const PASSED_M = 5; // a maneuver this close behind counts as done
 
 export function progressOf(route: Route, fix: Fix): Progress {
@@ -53,7 +54,7 @@ export class OffRouteDetector {
   private readonly fixes: number;
   private readonly maxAccuracyM: number;
 
-  constructor(thresholdM = 60, fixes = 3, maxAccuracyM = 50) {
+  constructor(thresholdM = OFF_ROUTE_M, fixes = 3, maxAccuracyM = 50) {
     this.thresholdM = thresholdM;
     this.fixes = fixes;
     this.maxAccuracyM = maxAccuracyM;

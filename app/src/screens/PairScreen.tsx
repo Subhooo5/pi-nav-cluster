@@ -1,8 +1,10 @@
+import * as Haptics from 'expo-haptics';
 import { useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Linking, ScrollView, StyleSheet, View } from 'react-native';
 import type { Device } from 'react-native-ble-plx';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Spinner } from '@/components/ui/spinner';
+import type { RadioState } from '../ble/BleClient';
 import { ActionButton } from '../components/ActionButton';
 import { Row } from '../components/Row';
 import { T } from '../components/T';
@@ -14,13 +16,22 @@ const signal = (rssi: number | null) => (rssi == null ? '' : rssi > -70 ? 'Stron
 
 type Attempt = { id: string; state: 'connecting' | 'failed' };
 
+const BLOCKED: Partial<Record<RadioState, { title: string; text: string }>> = {
+  off: { title: 'Bluetooth is off', text: 'Turn on Bluetooth in Control Center or Settings to find your display.' },
+  unauthorized: { title: 'Allow Bluetooth', text: 'VCluster needs Bluetooth access to talk to your display.' },
+};
+
 export function PairScreen({ display, onDone, onSkip }: { display: Display; onDone: () => void; onSkip: () => void }) {
   const insets = useSafeAreaInsets();
   const [devices, setDevices] = useState<Device[]>([]);
   const [attempt, setAttempt] = useState<Attempt | null>(null);
   const [showHelp, setShowHelp] = useState(false);
-  const { scan, stopScan, pair } = display;
+  const [radio, setRadio] = useState<RadioState>('unknown');
+  const { scan, stopScan, pair, watchRadio } = display;
   const mounted = useRef(true);
+  const blocked = BLOCKED[radio];
+
+  useEffect(() => watchRadio(setRadio), [watchRadio]);
 
   useEffect(() => {
     mounted.current = true;
@@ -37,6 +48,7 @@ export function PairScreen({ display, onDone, onSkip }: { display: Display; onDo
     setAttempt({ id: d.id, state: 'connecting' });
     try {
       await pair(d);
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       onDone();
     } catch {
       if (mounted.current) setAttempt({ id: d.id, state: 'failed' });
@@ -54,11 +66,19 @@ export function PairScreen({ display, onDone, onSkip }: { display: Display; onDo
       <ScrollView contentContainerStyle={styles.content}>
         <T variant="title2" accessibilityRole="header">Connect your display</T>
         <T variant="callout" tone="textSecondary">Turn on the cluster in your car. It shows up here as VCluster.</T>
-        <View style={styles.section}>
-          <T variant="label" tone="textSecondary">Nearby displays</T>
-          <Spinner size="small" color={color.textSecondary} accessibilityLabel="Scanning" />
-        </View>
-        {devices.map((d) => (
+        {blocked ? (
+          <View style={styles.blocked} accessibilityRole="alert">
+            <T variant="headline">{blocked.title}</T>
+            <T variant="callout" tone="textSecondary">{blocked.text}</T>
+            <ActionButton label="Open Settings" variant="secondary" onPress={() => Linking.openSettings()} />
+          </View>
+        ) : (
+          <View style={styles.section}>
+            <T variant="label" tone="textSecondary">Nearby displays</T>
+            <Spinner size="small" color={color.textSecondary} accessibilityLabel="Scanning" />
+          </View>
+        )}
+        {!blocked && devices.map((d) => (
           <Row
             key={d.id}
             icon="display"
@@ -69,7 +89,7 @@ export function PairScreen({ display, onDone, onSkip }: { display: Display; onDo
             accessibilityLabel={`Connect to ${d.localName ?? 'VCluster'}, ${signal(d.rssi)}`}
           />
         ))}
-        {showHelp && !devices.length ? (
+        {showHelp && !blocked && !devices.length ? (
           <T variant="caption" tone="textTertiary">Not seeing it? Make sure the display is powered and within a few metres.</T>
         ) : null}
       </ScrollView>
@@ -82,4 +102,5 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.bg, paddingHorizontal: space[4] },
   content: { gap: space[2] },
   section: { flexDirection: 'row', alignItems: 'center', gap: space[2], marginTop: space[6] },
+  blocked: { gap: space[2], marginTop: space[6] },
 });

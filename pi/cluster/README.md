@@ -25,4 +25,4 @@ python3 -c 'import socket; socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM).send
 ## Files
 
 - `ui.c` — layout and key handling; `arrow.c` — turn arrows; `demo.c` — `demo` data.
-- `theme.h` — colors, fonts, fuel thresholds. Replace with `docs/design/` tokens once they exist.
+- `theme.h` — colors, fonts, fuel thresholds from [docs/design/system.md](../../docs/design/system.md).

@@ -1,10 +1,11 @@
 {
   "expo": {
-    "name": "vcluster",
+    "name": "VCluster",
     "slug": "vcluster",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
+    "icon": "./assets/icon.png",
     "ios": {
       "bundleIdentifier": "com.subhooo5.vcluster"
     },
@@ -19,6 +20,15 @@
         "expo-location",
         {
           "locationWhenInUsePermission": "Allow $(PRODUCT_NAME) to show your position and guide you to your destination."
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 120,
+          "resizeMode": "contain",
+          "backgroundColor": "#0B0D10"
         }
       ]
     ],
